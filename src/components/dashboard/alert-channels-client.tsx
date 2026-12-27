@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { AlertCircle, Bell, Send, Trash2 } from "lucide-react";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import {
   createAlertChannelAction,
   deleteAlertChannelAction,
@@ -105,25 +106,37 @@ export function AlertChannelsClient({
             placeholder="#eng-alerts"
             className="h-9 rounded-lg border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted/70 focus:border-emerald-500/50 focus:outline-none"
           />
-          <select
+          <GlassSelect
+            label="Channel type"
+            hideLabel
+            size="sm"
             value={type}
-            onChange={(e) =>
-              setType(e.target.value as "slack" | "discord" | "webhook")
-            }
-            className="h-9 rounded-lg border border-border bg-background px-3 text-xs text-foreground focus:border-emerald-500/50 focus:outline-none"
-          >
-            <option value="slack">Slack webhook</option>
-            <option value="discord">Discord webhook</option>
-            <option value="webhook">Generic HTTPS webhook</option>
-          </select>
-          <select
+            onValueChange={(next) => {
+              if (next === "slack" || next === "discord" || next === "webhook") {
+                setType(next);
+              }
+            }}
+            options={[
+              { value: "slack", label: "Slack webhook" },
+              { value: "discord", label: "Discord webhook" },
+              { value: "webhook", label: "Generic HTTPS webhook" },
+            ]}
+          />
+          <GlassSelect
+            label="Minimum severity"
+            hideLabel
+            size="sm"
             value={minSeverity}
-            onChange={(e) => setMinSeverity(e.target.value as "breaking" | "all")}
-            className="h-9 rounded-lg border border-border bg-background px-3 text-xs text-foreground focus:border-emerald-500/50 focus:outline-none"
-          >
-            <option value="breaking">Breaking drifts only</option>
-            <option value="all">All drifts</option>
-          </select>
+            onValueChange={(next) => {
+              if (next === "breaking" || next === "all") {
+                setMinSeverity(next);
+              }
+            }}
+            options={[
+              { value: "breaking", label: "Breaking drifts only" },
+              { value: "all", label: "All drifts" },
+            ]}
+          />
           <Button type="submit" size="default" disabled={isPending} className="h-9">
             {isPending ? "Saving..." : "Add channel"}
           </Button>

@@ -1,9 +1,20 @@
-# PayloadPulse
+<div align='center'>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/logo-wordmark-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="public/logo-wordmark-light.svg" />
+  <img alt="PayloadPulse" src="public/logo-wordmark-dark.svg" width="240" />
+</picture>
 
 Webhook and AI agent tool-call drift linter. Samples live JSON payloads, redacts PII/secrets before storage, computes canonical SHA-256 schema fingerprints, detects breaking vs. non-breaking drift, sends deduplicated alerts, and generates Zod/TypeScript patches.
 
-- Live: https://payloadpulse.vercel.app
-- Source: https://github.com/dorukaysor/PayloadPulse
+![visit the website](https://img.shields.io/badge/visit_the_website-%23000000.svg?style=for-the-badge&logo=website)
+
+<br />
+
+![PayloadPulse live contract diff bench](public/screenshots/diff-bench.png)
+
+</div>
 
 ## What it does
 

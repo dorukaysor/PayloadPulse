@@ -1,9 +1,8 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { Bell, Settings } from "lucide-react";
+import { ProjectHeaderActions } from "@/components/dashboard/project-header-actions";
 import { StreamsTable } from "@/components/dashboard/streams-table";
-import { Button } from "@/components/ui/button";
 import { requireProjectAccess } from "@/lib/auth/dal";
+import { PLANS } from "@/lib/billing/plans";
 import { getRepository } from "@/lib/db/repository";
 
 function ProjectStreamsSkeleton() {
@@ -32,7 +31,13 @@ async function ProjectStreamsContent({
   const { projectSlug } = await params;
   const ctx = await requireProjectAccess(projectSlug);
   const repo = getRepository();
-  const streams = await repo.listStreamsForProject(ctx.project.id);
+  const [streams, channels, deliveries, members] = await Promise.all([
+    repo.listStreamsForProject(ctx.project.id),
+    repo.listAlertChannelsForProject(ctx.project.id),
+    repo.listAlertDeliveriesForProject(ctx.project.id),
+    repo.listOrgMembers(ctx.organization.id),
+  ]);
+  const plan = PLANS[ctx.organization.plan];
   const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://payloadpulse.vercel.app";
 
   return (
@@ -44,24 +49,19 @@ async function ProjectStreamsContent({
             {ctx.project.name}
           </h1>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            size="sm"
-            variant="secondary"
-            render={<Link href={`/dashboard/${ctx.project.slug}/alerts`} />}
-          >
-            <Bell className="h-3.5 w-3.5" strokeWidth={1.5} />
-            Alerts
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            render={<Link href={`/dashboard/${ctx.project.slug}/settings`} />}
-          >
-            <Settings className="h-3.5 w-3.5" strokeWidth={1.5} />
-            Settings
-          </Button>
-        </div>
+        <ProjectHeaderActions
+          projectSlug={ctx.project.slug}
+          projectName={ctx.project.name}
+          apiKeyPrefix={ctx.project.apiKeyPrefix}
+          retentionDays={ctx.project.retentionDays}
+          planName={plan.name}
+          maxSeats={plan.maxSeats}
+          currentUserId={ctx.user.id}
+          currentUserEmail={ctx.user.email}
+          channels={channels}
+          deliveries={deliveries}
+          members={members}
+        />
       </div>
 
       <StreamsTable

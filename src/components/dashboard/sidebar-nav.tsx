@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  Activity,
-  Bell,
-  FolderGit2,
-  LayoutGrid,
-  LogOut,
-  Settings,
-  Wrench,
-} from "lucide-react";
+import { FolderGit2, LayoutGrid, LogOut, Wrench } from "lucide-react";
 import {
   createSupabaseBrowserClient,
   isSupabaseBrowserConfigured,
@@ -33,10 +25,6 @@ interface SidebarNavProps {
 export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
   const pathname = usePathname();
   const router = useRouter();
-
-  const activeProject = projects.find((p) =>
-    pathname.startsWith(`/dashboard/${p.slug}`)
-  );
 
   async function handleSignOut() {
     if (!isSupabaseBrowserConfigured()) {
@@ -112,53 +100,6 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
             )}
           </div>
         </div>
-
-        {activeProject && (
-          <div>
-            <div className="mb-2 truncate px-2.5 text-xs text-muted">
-              {activeProject.name}
-            </div>
-            <nav aria-label="Project navigation" className="space-y-0.5">
-              <Link
-                href={`/dashboard/${activeProject.slug}`}
-                className={cn(
-                  "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
-                  pathname === `/dashboard/${activeProject.slug}` ||
-                    pathname.includes(`/dashboard/${activeProject.slug}/streams/`)
-                    ? "bg-surface-elevated text-foreground font-medium border border-border"
-                    : "text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
-                )}
-              >
-                <Activity className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} />
-                <span>Streams</span>
-              </Link>
-              <Link
-                href={`/dashboard/${activeProject.slug}/alerts`}
-                className={cn(
-                  "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
-                  pathname === `/dashboard/${activeProject.slug}/alerts`
-                    ? "bg-surface-elevated text-foreground font-medium border border-border"
-                    : "text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
-                )}
-              >
-                <Bell className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} />
-                <span>Alerts</span>
-              </Link>
-              <Link
-                href={`/dashboard/${activeProject.slug}/settings`}
-                className={cn(
-                  "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
-                  pathname === `/dashboard/${activeProject.slug}/settings`
-                    ? "bg-surface-elevated text-foreground font-medium border border-border"
-                    : "text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
-                )}
-              >
-                <Settings className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} />
-                <span>Settings</span>
-              </Link>
-            </nav>
-          </div>
-        )}
       </div>
 
       <div className="border-t border-border pt-4">

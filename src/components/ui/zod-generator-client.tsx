@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertCircle, Download, Lock, ShieldCheck, Upload } from "lucide-react";
 import { ArrowRightIcon } from "@animateicons/react/lucide";
 import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import {
   generateTypeScriptInterface,
   generateZodSchema,
@@ -224,20 +225,23 @@ export function ZodGeneratorClient() {
 
           {result.ok && result.parsed.harCandidates && result.parsed.harCandidates.length > 0 && (
             <div className="border-b border-border bg-surface px-3 py-2">
-              <label className="flex items-center gap-2 text-xs text-text-secondary">
+              <div className="flex items-center gap-2 text-xs text-text-secondary">
                 <span className="shrink-0">Entry</span>
-                <select
+                <GlassSelect
+                  label="HAR entry"
+                  hideLabel
+                  size="sm"
                   value={result.activeHarId ?? ""}
-                  onChange={(e) => setSelectedHarId(e.target.value)}
-                  className="h-7 flex-1 rounded-md border border-border bg-code-bg px-2 font-mono text-xs text-foreground focus:border-accent focus:outline-none"
-                >
-                  {result.parsed.harCandidates.map((candidate) => (
-                    <option key={candidate.id} value={candidate.id}>
-                      {candidate.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+                  onValueChange={(next) => {
+                    if (next) setSelectedHarId(next);
+                  }}
+                  options={result.parsed.harCandidates.map((candidate) => ({
+                    value: candidate.id,
+                    label: candidate.label,
+                  }))}
+                  className="min-w-0 flex-1"
+                />
+              </div>
             </div>
           )}
 
