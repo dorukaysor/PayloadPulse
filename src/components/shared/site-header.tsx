@@ -1,8 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ExternalLink, Menu as MenuIcon } from 'lucide-react';
-import { ArrowRightIcon } from '@animateicons/react/lucide';
+import { ArrowUpRightIcon, ArrowRightIcon, Menu as MenuIcon } from 'lucide-react';
 import { GlassButton } from '@/components/liquid-glass';
 import { Button } from '@/components/ui/button';
 import {
@@ -61,15 +60,16 @@ export function SiteHeader() {
         <div className='flex items-center gap-2'>
           <ThemeCustomizer />
 
-          <a
-            href={REPO_URL}
-            target='_blank'
-            rel='noopener noreferrer'
-            className='hidden items-center gap-1 px-2 text-[13px] text-text-secondary hover:text-foreground transition-colors lg:inline-flex'
-          >
-            <span>GitHub</span>
-            <ExternalLink className='h-3 w-3 text-muted' strokeWidth={1.5} />
-          </a>
+          <GlassButton size='sm' asChild icon={<ArrowUpRightIcon size={13} />}>
+            <Link
+              href={REPO_URL}
+              target='_blank'
+              rel='noopener noreferrer'
+              className='hidden rounded-full font-medium sm:inline-flex'
+            >
+              GitHub
+            </Link>
+          </GlassButton>
 
           <GlassButton
             size='sm'

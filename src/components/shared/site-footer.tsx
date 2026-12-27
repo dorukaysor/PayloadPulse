@@ -59,15 +59,21 @@ export function SiteFooter() {
             ))}
           </nav>
 
-          <div id='copyrights' className='text-xs text-text-secondary'>
-            &copy; 2026 -{' '}
-            <Link
-              href='https://github.com'
-              className='group relative inline-block'
-            >
-              <span>dorukaysor</span>
-              <span className='absolute bottom-0 left-0 h-[0.4] w-full bg-accent origin-right scale-x-0 transition-transform duration-300 ease-out group-hover:origin-left group-hover:scale-x-100' />
-            </Link>
+          <div className='flex items-center justify-center gap-2 text-xs text-text-secondary'>
+            <span id='copyrights'>
+              &copy; 2026
+            </span>
+            &bull;
+            <span id='developer'>
+              Developed by{' '}
+              <Link
+                href='https://github.com/dorukaysor'
+                className='group relative inline-block'
+              >
+                <span>dorukaysor</span>
+                <span className='absolute bottom-0 left-0 h-[0.4] w-full bg-accent origin-right scale-x-0 transition-transform duration-300 ease-out group-hover:origin-left group-hover:scale-x-100' />
+              </Link>
+            </span>
           </div>
         </div>
       </div>
