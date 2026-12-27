@@ -8,11 +8,11 @@
 
 Webhook and AI agent tool-call drift linter. Samples live JSON payloads, redacts PII/secrets before storage, computes canonical SHA-256 schema fingerprints, detects breaking vs. non-breaking drift, sends deduplicated alerts, and generates Zod/TypeScript patches.
 
-![visit the website](https://img.shields.io/badge/visit_the_website-%23000000.svg?style=for-the-badge&logo=website)
+[![visit the website](https://img.shields.io/badge/visit_the_website-%23000000.svg?style=for-the-badge&logo=website)](https://payloadpulse.vercel.app)
 
 <br />
 
-![PayloadPulse live contract diff bench](public/screenshots/diff-bench.png)
+![hero](public/screenshots//hero.png)
 
 </div>
 
@@ -26,6 +26,9 @@ Webhook and AI agent tool-call drift linter. Samples live JSON payloads, redacts
 - **`/tools/zod-generator`** — Client-side JSON, cURL, and HAR to Zod/TypeScript converter (no signup, nothing uploaded).
 - **`/dashboard`** — Project overview, streams table, side-by-side diff viewer, baseline promotion, field/event muting, alert channel management, and one-time API key rotation.
 - **Themes** — Light/dark modes, 5 accent presets, and switchable liquid-glass materials (`hybrid`, `frosted`, `liquid`).
+
+![dif bench](public/screenshots/diff-bench.png)
+![free zod generator](public/screenshots/zod-generator.png)
 
 ## Stack
 
@@ -68,33 +71,33 @@ npm run db:migrate
 
 Copy `.env.example` to `.env.local` (or configure in Vercel):
 
-| Variable | Required | Purpose |
-| :--- | :--- | :--- |
-| `NEXT_PUBLIC_APP_URL` | Yes | Base URL (`https://payloadpulse.vercel.app`) |
-| `NEXT_PUBLIC_SUPABASE_URL` | For persistence | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | For persistence | Supabase anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | For persistence | Server-only Supabase service role key |
-| `DATABASE_URL` | For persistence | Pooled Postgres connection URL (port `6543`) |
-| `DIRECT_DATABASE_URL` | For migrations | Direct Postgres URL (port `5432`) |
-| `UPSTASH_REDIS_REST_URL` | For Redis | Upstash REST URL |
-| `UPSTASH_REDIS_REST_TOKEN` | For Redis | Upstash REST token |
-| `CRON_SECRET` | For cron | Bearer secret for `GET /api/cron/cleanup` |
-| `STRIPE_*` | Optional | Only if enabling Stripe subscription sync |
+| Variable                        | Required        | Purpose                                      |
+| :------------------------------ | :-------------- | :------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`           | Yes             | Base URL (`https://payloadpulse.vercel.app`) |
+| `NEXT_PUBLIC_SUPABASE_URL`      | For persistence | Supabase project URL                         |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | For persistence | Supabase anon key                            |
+| `SUPABASE_SERVICE_ROLE_KEY`     | For persistence | Server-only Supabase service role key        |
+| `DATABASE_URL`                  | For persistence | Pooled Postgres connection URL (port `6543`) |
+| `DIRECT_DATABASE_URL`           | For migrations  | Direct Postgres URL (port `5432`)            |
+| `UPSTASH_REDIS_REST_URL`        | For Redis       | Upstash REST URL                             |
+| `UPSTASH_REDIS_REST_TOKEN`      | For Redis       | Upstash REST token                           |
+| `CRON_SECRET`                   | For cron        | Bearer secret for `GET /api/cron/cleanup`    |
+| `STRIPE_*`                      | Optional        | Only if enabling Stripe subscription sync    |
 
 When enabling Supabase, run `npm run db:generate && npm run db:migrate`, apply `supabase/migrations/0001_rls.sql` in the SQL Editor, and add `https://payloadpulse.vercel.app/auth/callback` to Supabase Auth redirect URLs.
 
 ## Routes
 
-| Route | Description |
-| :--- | :--- |
-| `/` | Landing page and interactive diff bench |
-| `/tools/zod-generator` | Client-side JSON / cURL / HAR to Zod converter |
-| `/docs` | Ingest API reference and self-hosting guide |
-| `/dashboard` | Overview, streams, diff timeline, alerts, and settings |
-| `/login`, `/signup` | Authentication pages |
-| `/api/ingest` | `POST` payload ingestion endpoint |
-| `/api/cron/cleanup` | `GET` retention cleanup cron |
-| `/api/webhooks/billing` | Optional Stripe webhook handler |
+| Route                   | Description                                            |
+| :---------------------- | :----------------------------------------------------- |
+| `/`                     | Landing page and interactive diff bench                |
+| `/tools/zod-generator`  | Client-side JSON / cURL / HAR to Zod converter         |
+| `/docs`                 | Ingest API reference and self-hosting guide            |
+| `/dashboard`            | Overview, streams, diff timeline, alerts, and settings |
+| `/login`, `/signup`     | Authentication pages                                   |
+| `/api/ingest`           | `POST` payload ingestion endpoint                      |
+| `/api/cron/cleanup`     | `GET` retention cleanup cron                           |
+| `/api/webhooks/billing` | Optional Stripe webhook handler                        |
 
 ## License
 
