@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion } from "motion/react";
 import { AlertTriangle, CheckCircle2, Info, ShieldCheck } from "lucide-react";
+import { GlassCard, GlassTabs } from "@/components/liquid-glass";
 import {
   diffSchemas,
   generateSchemaDiffText,
@@ -156,7 +156,6 @@ const SCENARIOS: DemoScenario[] = [
   },
 ];
 
-/** Compact browser-safe fingerprint preview (server uses SHA-256). */
 function shortFingerprint(canonicalJson: string): string {
   let h = 2166136261;
   for (let i = 0; i < canonicalJson.length; i++) {
@@ -216,100 +215,47 @@ export function LiveDiffDemo() {
         : JSON.stringify(computed.redacted.value, null, 2);
 
   return (
-    <div className="rounded-xl border border-border bg-surface overflow-hidden">
-      {/* Control strip */}
-      <div className="flex flex-col gap-3 border-b border-border bg-[#0e0e11] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Sample scenario">
-          {SCENARIOS.map((item) => {
-            const active = scenarioId === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setScenarioId(item.id)}
-                className={cn(
-                  "relative h-8 rounded-md px-3 text-xs font-medium transition-colors duration-150 cursor-pointer",
-                  active ? "text-foreground" : "text-zinc-400 hover:text-zinc-200"
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="demo-scenario-pill"
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 rounded-md border border-border-strong bg-surface-elevated"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
+    <GlassCard className="overflow-hidden rounded-2xl border border-border">
+      {/* Control strip with liquid-glass segmented tabs */}
+      <div className="flex flex-col gap-3 border-b border-border bg-code-header/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <GlassTabs
+          aria-label="Sample scenario"
+          size="sm"
+          value={scenarioId}
+          onValueChange={setScenarioId}
+          options={SCENARIOS.map((s) => ({ value: s.id, label: s.label }))}
+        />
 
-        <div className="flex items-center gap-0.5 rounded-lg border border-border bg-background p-1 self-start sm:self-auto">
-          {(
-            [
-              { key: "baseline", label: "Baseline" },
-              { key: "nonBreaking", label: "Optional key" },
-              { key: "breaking", label: "Breaking drift" },
-            ] as const
-          ).map((opt) => {
-            const active = mode === opt.key;
-            return (
-              <button
-                key={opt.key}
-                type="button"
-                onClick={() => setMode(opt.key)}
-                className={cn(
-                  "relative h-7 rounded-md px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer",
-                  active
-                    ? opt.key === "breaking"
-                      ? "text-rose-200"
-                      : opt.key === "nonBreaking"
-                        ? "text-amber-200"
-                        : "text-emerald-200"
-                    : "text-zinc-500 hover:text-zinc-300"
-                )}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="demo-mode-pill"
-                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                    className={cn(
-                      "absolute inset-0 rounded-md border",
-                      opt.key === "breaking"
-                        ? "border-rose-500/30 bg-rose-500/10"
-                        : opt.key === "nonBreaking"
-                          ? "border-amber-500/30 bg-amber-500/10"
-                          : "border-emerald-500/30 bg-emerald-500/10"
-                    )}
-                  />
-                )}
-                <span className="relative z-10">{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <GlassTabs
+          aria-label="Drift mode"
+          size="sm"
+          value={mode}
+          onValueChange={setMode}
+          options={[
+            { value: "baseline", label: "Baseline" },
+            { value: "nonBreaking", label: "Optional key" },
+            { value: "breaking", label: "Breaking drift" },
+          ]}
+        />
       </div>
 
       {/* Instrument telemetry strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface/65 px-4 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-3 font-mono">
-          <span className="text-foreground">{scenario.streamName}</span>
-          <span className="text-zinc-600">/</span>
+          <span className="text-foreground font-medium">{scenario.streamName}</span>
+          <span className="text-muted">/</span>
           <span className="text-muted tabular-nums">
             base {computed.baselineHash}
           </span>
-          <span className="text-zinc-600">→</span>
+          <span className="text-muted">→</span>
           <span
             className={cn(
-              "tabular-nums",
+              "tabular-nums font-medium",
               computed.baselineHash === computed.incomingHash
-                ? "text-emerald-400"
+                ? "text-[var(--status-ok)]"
                 : computed.diff.overallSeverity === "breaking"
-                  ? "text-rose-400"
-                  : "text-amber-400"
+                  ? "text-[var(--status-break)]"
+                  : "text-[var(--status-warn)]"
             )}
           >
             {computed.incomingHash}
@@ -317,23 +263,23 @@ export function LiveDiffDemo() {
         </div>
 
         <div className="flex flex-wrap items-center gap-4 tabular-nums">
-          <span className="inline-flex items-center gap-1.5 text-zinc-400">
-            <ShieldCheck className="h-3.5 w-3.5 text-zinc-500" strokeWidth={1.5} />
+          <span className="inline-flex items-center gap-1.5 text-text-secondary">
+            <ShieldCheck className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
             {computed.redacted.stats.redactedCount} redacted
           </span>
 
           {computed.diff.overallSeverity === "breaking" ? (
-            <span className="inline-flex items-center gap-1.5 text-rose-300 font-medium">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--status-break)]">
               <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
               {computed.diff.breakingCount} breaking, {computed.diff.nonBreakingCount} optional
             </span>
           ) : computed.diff.overallSeverity === "non_breaking" ? (
-            <span className="inline-flex items-center gap-1.5 text-amber-300 font-medium">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--status-warn)]">
               <Info className="h-3.5 w-3.5" strokeWidth={1.5} />
               {computed.diff.nonBreakingCount} non-breaking
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[var(--status-ok)]">
               <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
               Hash matched
             </span>
@@ -343,52 +289,60 @@ export function LiveDiffDemo() {
 
       {/* Split bench */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
-        {/* Left: AST Mutation List */}
-        <div className="border-b border-border p-4 lg:col-span-5 lg:border-b-0 lg:border-r">
+        <div className="border-b border-border bg-surface/50 p-4 lg:col-span-5 lg:border-b-0 lg:border-r">
           <div className="mb-3 flex items-center justify-between text-xs text-muted">
             <span>Structural mutations</span>
             <span className="font-mono tabular-nums">{computed.diff.items.length}</span>
           </div>
 
           {computed.diff.items.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border bg-background/60 p-4 text-xs leading-6 text-zinc-400">
+            <div className="rounded-xl border border-dashed border-border bg-code-bg p-4 text-xs leading-6 text-text-secondary">
               No drift detected. PayloadPulse increments the stream counter and returns{" "}
-              <code className="font-mono text-zinc-200">202 Accepted</code> without inserting a duplicate drift event.
+              <code className="font-mono text-foreground">202 Accepted</code> without storing a duplicate drift event.
             </div>
           ) : (
             <ul className="space-y-2">
               {computed.diff.items.map((item) => (
                 <li
                   key={`${item.path}-${item.kind}`}
-                  className={cn(
-                    "rounded-lg border px-3 py-2.5 text-xs",
-                    item.severity === "breaking"
-                      ? "border-rose-500/20 bg-rose-500/[0.04]"
-                      : "border-amber-500/20 bg-amber-500/[0.04]"
-                  )}
+                  className="rounded-xl border px-3 py-2.5 text-xs"
+                  style={{
+                    borderColor:
+                      item.severity === "breaking"
+                        ? "var(--status-break-border)"
+                        : "var(--status-warn-border)",
+                    backgroundColor:
+                      item.severity === "breaking"
+                        ? "var(--status-break-soft)"
+                        : "var(--status-warn-soft)",
+                  }}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate font-mono text-foreground">{item.path}</span>
                     <span
                       className={cn(
-                        "shrink-0 font-mono text-[11px]",
+                        "shrink-0 font-mono text-[11px] font-medium",
                         item.severity === "breaking"
-                          ? "text-rose-300"
-                          : "text-amber-300"
+                          ? "text-[var(--status-break)]"
+                          : "text-[var(--status-warn)]"
                       )}
                     >
                       {item.severity === "breaking" ? "breaking" : "non-breaking"}
                     </span>
                   </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-zinc-400">
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-text-secondary">
                     <span className="font-sans text-muted">
                       {item.kind.replaceAll("_", " ")}
                     </span>
                     {item.before && (
-                      <span className="text-rose-300/85 line-through">{item.before}</span>
+                      <span className="text-[var(--status-break)] line-through">
+                        {item.before}
+                      </span>
                     )}
-                    {item.before && item.after && <span className="text-zinc-600">→</span>}
-                    {item.after && <span className="text-emerald-300">{item.after}</span>}
+                    {item.before && item.after && <span className="text-muted">→</span>}
+                    {item.after && (
+                      <span className="text-[var(--status-ok)]">{item.after}</span>
+                    )}
                   </div>
                 </li>
               ))}
@@ -396,68 +350,47 @@ export function LiveDiffDemo() {
           )}
         </div>
 
-        {/* Right: Code Output */}
-        <div className="flex flex-col bg-background lg:col-span-7">
-          <div className="flex items-center justify-between border-b border-border bg-[#0e0e11] px-3 py-2">
-            <div className="flex items-center gap-1">
-              {(
-                [
-                  { key: "diff", label: "Contract diff" },
-                  { key: "zod", label: "Zod patch" },
-                  { key: "redacted", label: "Redacted sample" },
-                ] as const
-              ).map((tab) => {
-                const active = outputTab === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setOutputTab(tab.key)}
-                    className={cn(
-                      "relative h-7 rounded-md px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer",
-                      active ? "text-foreground" : "text-zinc-500 hover:text-zinc-300"
-                    )}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="demo-output-tab"
-                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute inset-0 rounded-md border border-border-strong bg-surface-elevated"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+        <div className="flex flex-col bg-code-bg lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-code-header px-3 py-2">
+            <GlassTabs
+              aria-label="Output format"
+              size="sm"
+              value={outputTab}
+              onValueChange={setOutputTab}
+              options={[
+                { value: "diff", label: "Contract diff" },
+                { value: "zod", label: "Zod patch" },
+                { value: "redacted", label: "Redacted sample" },
+              ]}
+            />
             <CopyButton text={activeCopyText} />
           </div>
 
-          <pre className="code-scroll max-h-[340px] flex-1 overflow-x-auto p-4 font-mono text-xs leading-6">
+          <pre className="code-scroll max-h-[340px] flex-1 overflow-x-auto p-4 font-mono text-xs leading-6 text-code-fg">
             {outputTab === "diff" ? (
               computed.diffText.split("\n").map((line, index) => (
                 <div
                   key={`${index}-${line.slice(0, 8)}`}
-                  className={cn(
-                    "-mx-2 rounded-sm px-2",
+                  className="-mx-2 rounded-sm px-2"
+                  style={
                     line.startsWith("+") && !line.startsWith("+++")
-                      ? "bg-emerald-500/[0.08] text-emerald-300"
+                      ? { backgroundColor: "var(--status-ok-soft)", color: "var(--status-ok)" }
                       : line.startsWith("-") && !line.startsWith("---")
-                        ? "bg-rose-500/[0.08] text-rose-300"
+                        ? { backgroundColor: "var(--status-break-soft)", color: "var(--status-break)" }
                         : line.startsWith("---") || line.startsWith("+++")
-                          ? "text-zinc-500"
-                          : "text-zinc-300"
-                  )}
+                          ? { color: "var(--text-muted)" }
+                          : undefined
+                  }
                 >
                   {line || " "}
                 </div>
               ))
             ) : (
-              <code className="text-zinc-200">{activeCopyText}</code>
+              <code>{activeCopyText}</code>
             )}
           </pre>
         </div>
       </div>
-    </div>
+    </GlassCard>
   );
 }

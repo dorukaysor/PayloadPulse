@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { BrandMark } from "@/components/shared/brand-mark";
+import { ThemeCustomizer } from "@/components/shared/theme-customizer";
 import { SidebarNav } from "@/components/dashboard/sidebar-nav";
 import { getWorkspaceContext } from "@/lib/auth/dal";
 import { getRepository } from "@/lib/db/repository";
@@ -43,8 +44,8 @@ export default function DashboardLayout({
   return (
     <div className="min-h-screen flex flex-col bg-background lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-border bg-[#0d0d10] lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen">
-        <div className="flex h-14 items-center border-b border-border px-4">
+      <aside className="hidden w-60 shrink-0 border-r border-border bg-surface-sunken lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen">
+        <div className="flex h-14 items-center justify-between border-b border-border px-4">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-medium text-foreground"
@@ -52,6 +53,7 @@ export default function DashboardLayout({
             <BrandMark className="h-5 w-5" />
             <span>PayloadPulse</span>
           </Link>
+          <ThemeCustomizer />
         </div>
         <div className="flex-1 overflow-y-auto p-3">
           <Suspense fallback={<SidebarFallback />}>
@@ -69,12 +71,15 @@ export default function DashboardLayout({
           <BrandMark className="h-5 w-5" />
           <span>PayloadPulse</span>
         </Link>
-        <Link
-          href="/tools/zod-generator"
-          className="text-xs text-zinc-400 hover:text-foreground"
-        >
-          Zod tool
-        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeCustomizer />
+          <Link
+            href="/tools/zod-generator"
+            className="text-xs text-text-secondary hover:text-foreground"
+          >
+            Zod tool
+          </Link>
+        </div>
       </header>
 
       {/* Main Content */}

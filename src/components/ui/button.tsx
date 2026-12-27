@@ -32,7 +32,7 @@ const buttonVariants = cva(
           'border border-border bg-surface-elevated text-foreground hover:border-border-strong hover:bg-secondary',
         destructive:
           'bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        ghost: 'text-zinc-400 hover:bg-surface-elevated hover:text-foreground',
+        ghost: 'text-text-secondary hover:bg-surface-elevated hover:text-foreground',
         link: 'text-foreground underline underline-offset-4 decoration-border-strong hover:decoration-foreground',
       },
       size: {

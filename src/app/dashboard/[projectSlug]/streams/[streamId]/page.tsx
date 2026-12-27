@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -6,7 +7,20 @@ import { requireProjectAccess } from "@/lib/auth/dal";
 import { getRepository } from "@/lib/db/repository";
 import { formatNumber } from "@/lib/utils";
 
-export default async function StreamDetailPage({
+function StreamDetailSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="space-y-2">
+        <div className="h-3 w-32 rounded bg-surface-elevated/60" />
+        <div className="h-7 w-64 rounded bg-surface-elevated/60" />
+        <div className="h-3 w-48 rounded bg-surface-elevated/40" />
+      </div>
+      <div className="h-80 rounded-xl border border-border bg-surface/60" />
+    </div>
+  );
+}
+
+async function StreamDetailContent({
   params,
   searchParams,
 }: {
@@ -28,7 +42,7 @@ export default async function StreamDetailPage({
       <div>
         <Link
           href={`/dashboard/${ctx.project.slug}`}
-          className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-foreground transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-foreground transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
           Back to {ctx.project.name}
@@ -53,5 +67,19 @@ export default async function StreamDetailPage({
         initialEventId={event}
       />
     </div>
+  );
+}
+
+export default function StreamDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ projectSlug: string; streamId: string }>;
+  searchParams: Promise<{ event?: string }>;
+}) {
+  return (
+    <Suspense fallback={<StreamDetailSkeleton />}>
+      <StreamDetailContent params={params} searchParams={searchParams} />
+    </Suspense>
   );
 }

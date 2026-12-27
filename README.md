@@ -1,90 +1,90 @@
 # PayloadPulse
 
-Lightweight webhook and AI agent tool-call drift linter that samples live JSON payloads, redacts PII before storage, diffs structural contracts via SHA-256 fingerprints, and generates copy-pasteable Zod and TypeScript patches.
+Webhook and AI agent tool-call drift linter. Samples live JSON payloads, redacts PII/secrets before storage, computes canonical SHA-256 schema fingerprints, detects breaking vs. non-breaking drift, sends deduplicated alerts, and generates Zod/TypeScript patches.
 
-- **Live:** [payloadpulse.vercel.app](https://payloadpulse.vercel.app)
-- **Source:** [github.com/dorukaysor/PayloadPulse](https://github.com/dorukaysor/PayloadPulse)
+- Live: https://payloadpulse.vercel.app
+- Source: https://github.com/dorukaysor/PayloadPulse
 
----
+## What it does
 
-## Features
-
-- **Ingestion API (`POST /api/ingest`)** — Accepts raw webhook bodies (`X-PayloadPulse-Stream` header / `?stream=<name>`) and `{ stream, payload }` JSON envelopes, enforces a strict `128KB` streamed body cap, rate limits per project, and dispatches alerts post-response via Next.js `after()`.
-- **Automatic PII & Secret Redaction** — Strips emails, Bearer tokens, JWTs, API keys (`sk_live_`, `whsec_`, `ghp_`, `AKIA...`, `xox...`), Luhn-valid payment cards, phone numbers, and high-entropy strings before persistence while preserving JSON structural types.
-- **Canonical Structural Fingerprinting & Diff Engine** — Infers recursive ASTs, hashes canonical sorted schemas with SHA-256, classifies `breaking` vs. `non_breaking` drift, and supports exact/wildcard field muting (`$.meta.*`).
-- **One-Click Zod & TypeScript Patches** — Auto-generates Zod validators, TypeScript interfaces, and unified diffs for every drift event.
-- **Client-Side Zod Generator (`/tools/zod-generator`)** — Paste raw JSON, multiline `curl` commands, or HAR archives to generate Zod schemas locally with zero signup.
-- **Dashboard (`/dashboard`)** — Overview metrics, searchable streams table, side-by-side diff viewer, **Accept as new baseline**, **Mute field**, **Mute event**, Slack/Discord/HTTPS webhook alert channels (with SSRF protection and 1-hour deduplication), and one-time `pp_live_...` API key rotation.
-
----
+- **`POST /api/ingest`** — Accepts raw webhook bodies (`X-PayloadPulse-Stream` header or `?stream=<name>`) and `{ stream, payload }` envelopes. Bearer API key auth (`pp_live_...`), per-project sliding-window rate limiting, strict `128KB` streamed body cap, and post-response alert dispatch via `after()`.
+- **Pre-persistence redaction** — Strips sensitive keys, Bearer tokens, JWTs, provider API keys, emails, Luhn-valid card numbers, phone numbers, and high-entropy strings while preserving JSON types.
+- **Fingerprinting & diffing** — Canonicalizes object keys and unions, hashes with SHA-256, classifies `breaking` vs. `non_breaking` drift, supports exact/wildcard field muting (`$.meta.*`), and deduplicates repeated open drift events.
+- **Patch generation** — Emits copyable Zod schemas, TypeScript interfaces, and unified diffs.
+- **Alert routing** — Slack, Discord, and generic HTTPS webhooks with SSRF protection, `5s` timeout, and 1-hour deduplication locks.
+- **`/tools/zod-generator`** — Client-side JSON, cURL, and HAR to Zod/TypeScript converter (no signup, nothing uploaded).
+- **`/dashboard`** — Project overview, streams table, side-by-side diff viewer, baseline promotion, field/event muting, alert channel management, and one-time API key rotation.
+- **Themes** — Light/dark modes, 5 accent presets, and switchable liquid-glass materials (`hybrid`, `frosted`, `liquid`).
 
 ## Stack
 
-- **Framework:** Next.js 16 (App Router, TypeScript, Tailwind CSS v4)
-- **Database & Auth:** Supabase (Postgres + Auth + RLS) with Drizzle ORM
-- **Rate Limiting & Cache:** Upstash Redis
-- **Hosting & Cron:** Vercel
-- **Local / Demo Mode:** Built-in in-memory fallback when env vars are unset
+- Next.js 16 (App Router, TypeScript, Tailwind CSS v4)
+- Supabase (Postgres, Auth, RLS) + Drizzle ORM
+- Upstash Redis (rate limiting + alert deduplication)
+- Vercel (hosting + daily retention cleanup cron)
 
----
+Without database/Redis environment variables, the app runs locally or on Vercel using its built-in seeded in-memory store.
 
-## Local Quickstart
+## Local setup
 
 ```bash
 npm install
 npm run dev
 ```
 
-Without `.env.local`, PayloadPulse runs in **local demo mode** with seeded streams (`stripe.invoice.paid`, `agent.search_customers`, `github.pull_request`) and a dev API key:
+Send a sample payload in demo mode:
 
 ```bash
 curl -X POST http://localhost:3000/api/ingest \
   -H "Authorization: Bearer pp_live_dev_demo_key_payloadpulse_01" \
   -H "X-PayloadPulse-Stream: stripe.invoice.paid" \
+  -H "Content-Type: application/json" \
   -d '{"amount":"59.00","customer_email":"buyer@acme.io"}'
 ```
 
-### Verification Commands
+## Scripts
 
 ```bash
-npm test          # Vitest unit tests (32 tests across 11 files)
-npm run typecheck # Next typegen + tsc --noEmit
+npm test          # Vitest unit tests
+npm run typecheck # next typegen && tsc --noEmit
 npm run lint      # ESLint
 npm run build     # Production build
+npm run db:generate
+npm run db:migrate
 ```
 
----
+## Environment variables
 
-## Deployment
+Copy `.env.example` to `.env.local` (or configure in Vercel):
 
-1. Import this repository into [Vercel](https://vercel.com/new).
-2. Add environment variables from [`.env.example`](.env.example):
-   - `NEXT_PUBLIC_APP_URL=https://payloadpulse.vercel.app`
-   - Optional for persistence: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `DATABASE_URL`, `DIRECT_DATABASE_URL`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `CRON_SECRET`.
-3. Push the Drizzle schema and apply RLS policies:
-   ```bash
-   npm run db:generate
-   npm run db:migrate
-   # Run supabase/migrations/0001_rls.sql in Supabase SQL Editor
-   ```
-4. `vercel.json` automatically schedules the daily retention cleanup cron (`/api/cron/cleanup`).
+| Variable | Required | Purpose |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_APP_URL` | Yes | Base URL (`https://payloadpulse.vercel.app`) |
+| `NEXT_PUBLIC_SUPABASE_URL` | For persistence | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | For persistence | Supabase anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | For persistence | Server-only Supabase service role key |
+| `DATABASE_URL` | For persistence | Pooled Postgres connection URL (port `6543`) |
+| `DIRECT_DATABASE_URL` | For migrations | Direct Postgres URL (port `5432`) |
+| `UPSTASH_REDIS_REST_URL` | For Redis | Upstash REST URL |
+| `UPSTASH_REDIS_REST_TOKEN` | For Redis | Upstash REST token |
+| `CRON_SECRET` | For cron | Bearer secret for `GET /api/cron/cleanup` |
+| `STRIPE_*` | Optional | Only if enabling Stripe subscription sync |
 
----
+When enabling Supabase, run `npm run db:generate && npm run db:migrate`, apply `supabase/migrations/0001_rls.sql` in the SQL Editor, and add `https://payloadpulse.vercel.app/auth/callback` to Supabase Auth redirect URLs.
 
 ## Routes
 
-| Route | Purpose |
+| Route | Description |
 | :--- | :--- |
-| `/` | Landing page with interactive diff bench & redaction table |
-| `/tools/zod-generator` | Client-side cURL / JSON / HAR → Zod generator |
-| `/docs` | Ingest API reference & self-hosting guide |
-| `/dashboard` | Workspace overview, streams, diff timeline, alerts & settings |
+| `/` | Landing page and interactive diff bench |
+| `/tools/zod-generator` | Client-side JSON / cURL / HAR to Zod converter |
+| `/docs` | Ingest API reference and self-hosting guide |
+| `/dashboard` | Overview, streams, diff timeline, alerts, and settings |
+| `/login`, `/signup` | Authentication pages |
 | `/api/ingest` | `POST` payload ingestion endpoint |
-| `/api/cron/cleanup` | Scheduled retention cleanup (`CRON_SECRET`) |
-| `/api/webhooks/billing` | Optional Stripe webhook sync |
-
----
+| `/api/cron/cleanup` | `GET` retention cleanup cron |
+| `/api/webhooks/billing` | Optional Stripe webhook handler |
 
 ## License
 
-MIT
+[MIT](LICENSE.md)

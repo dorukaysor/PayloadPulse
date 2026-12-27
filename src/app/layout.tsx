@@ -35,13 +35,20 @@ export const metadata: Metadata = {
   },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var m=localStorage.getItem('pp-theme-mode');var a=localStorage.getItem('pp-theme-accent');var d=document.documentElement;if(m==='light'){d.classList.remove('dark');}else{d.classList.add('dark');}if(a){d.setAttribute('data-accent',a);}}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-accent="emerald"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-emerald-500/20 selection:text-emerald-200">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans selection:bg-accent-soft selection:text-accent-text">
         <AppShellProviders>{children}</AppShellProviders>
       </body>
     </html>

@@ -103,7 +103,7 @@ export function AlertChannelsClient({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="#eng-alerts"
-            className="h-9 rounded-lg border border-border bg-background px-3 text-xs text-foreground placeholder:text-zinc-600 focus:border-emerald-500/50 focus:outline-none"
+            className="h-9 rounded-lg border border-border bg-background px-3 text-xs text-foreground placeholder:text-muted/70 focus:border-emerald-500/50 focus:outline-none"
           />
           <select
             value={type}
@@ -134,14 +134,14 @@ export function AlertChannelsClient({
           value={destinationUrl}
           onChange={(e) => setDestinationUrl(e.target.value)}
           placeholder="https://hooks.slack.com/services/..."
-          className="h-9 w-full rounded-lg border border-border bg-background px-3 font-mono text-xs text-foreground placeholder:text-zinc-600 focus:border-emerald-500/50 focus:outline-none"
+          className="h-9 w-full rounded-lg border border-border bg-background px-3 font-mono text-xs text-foreground placeholder:text-muted/70 focus:border-emerald-500/50 focus:outline-none"
         />
 
         {feedback && (
           <div
             className={cn(
               "flex items-center gap-2 text-xs",
-              feedback.kind === "ok" ? "text-emerald-300" : "text-rose-300"
+              feedback.kind === "ok" ? "text-[var(--status-ok)]" : "text-[var(--status-break)]"
             )}
           >
             {feedback.kind === "err" && (
@@ -154,12 +154,12 @@ export function AlertChannelsClient({
 
       {/* Channel List */}
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
-        <div className="border-b border-border bg-[#0e0e11] px-4 py-2.5 text-xs text-muted">
+        <div className="border-b border-border bg-code-header px-4 py-2.5 text-xs text-muted">
           Configured channels
         </div>
         {channels.length === 0 ? (
-          <div className="p-8 text-center text-xs text-zinc-500">
-            <Bell className="mx-auto mb-2 h-4 w-4 text-zinc-600" strokeWidth={1.5} />
+          <div className="p-8 text-center text-xs text-muted">
+            <Bell className="mx-auto mb-2 h-4 w-4 text-muted/70" strokeWidth={1.5} />
             No alert channels yet.
           </div>
         ) : (
@@ -173,11 +173,11 @@ export function AlertChannelsClient({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-medium text-foreground">{ch.name}</span>
                     <span className="font-mono text-[11px] text-muted">{ch.type}</span>
-                    <span className="font-mono text-[11px] text-zinc-400">
+                    <span className="font-mono text-[11px] text-text-secondary">
                       {ch.minSeverity === "breaking" ? "breaking only" : "all drifts"}
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate font-mono text-[11px] text-zinc-500">
+                  <p className="mt-0.5 truncate font-mono text-[11px] text-muted">
                     {ch.destinationUrl}
                   </p>
                 </div>
@@ -206,7 +206,7 @@ export function AlertChannelsClient({
                     disabled={isPending}
                     onClick={() => handleDelete(ch.id)}
                     aria-label={`Delete ${ch.name}`}
-                    className="text-zinc-500 hover:text-rose-300"
+                    className="text-muted hover:text-[var(--status-break)]"
                   >
                     <Trash2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                   </Button>
@@ -219,11 +219,11 @@ export function AlertChannelsClient({
 
       {/* Delivery Log */}
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
-        <div className="border-b border-border bg-[#0e0e11] px-4 py-2.5 text-xs text-muted">
+        <div className="border-b border-border bg-code-header px-4 py-2.5 text-xs text-muted">
           Recent deliveries
         </div>
         {deliveries.length === 0 ? (
-          <div className="p-6 text-center text-xs text-zinc-500">
+          <div className="p-6 text-center text-xs text-muted">
             No alerts delivered yet.
           </div>
         ) : (
@@ -239,23 +239,23 @@ export function AlertChannelsClient({
             <tbody className="divide-y divide-border-subtle">
               {deliveries.map((d) => (
                 <tr key={d.id}>
-                  <td className="px-4 py-2.5 text-zinc-300">
+                  <td className="px-4 py-2.5 text-foreground/85">
                     {d.channelName ?? d.channelId.slice(0, 8)}
                   </td>
                   <td className="px-4 py-2.5 font-mono">
                     <span
                       className={cn(
                         d.status === "sent"
-                          ? "text-emerald-400"
+                          ? "text-[var(--status-ok)]"
                           : d.status === "deduped"
-                            ? "text-amber-300"
-                            : "text-rose-400"
+                            ? "text-[var(--status-warn)]"
+                            : "text-[var(--status-break)]"
                       )}
                     >
                       {d.status}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-zinc-400 tabular-nums">
+                  <td className="px-4 py-2.5 font-mono text-text-secondary tabular-nums">
                     {d.responseCode ?? d.errorMessage ?? "—"}
                   </td>
                   <td className="px-4 py-2.5 text-right font-mono text-muted">

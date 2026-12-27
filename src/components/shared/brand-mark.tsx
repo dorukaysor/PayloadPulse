@@ -12,14 +12,13 @@ export function BrandMark({ className = "h-5 w-5" }: { className?: string }) {
         width="19"
         height="19"
         rx="5"
-        fill="#141418"
-        stroke="rgba(255,255,255,0.14)"
+        style={{ fill: "var(--surface-elevated)", stroke: "var(--border-strong)" }}
         strokeWidth="1.25"
       />
       <path
         d="M6 12h2.75l1.75-4 2.75 8 1.75-4H18"
-        stroke="#10b981"
-        strokeWidth="1.6"
+        style={{ stroke: "var(--accent)" }}
+        strokeWidth="1.7"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

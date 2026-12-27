@@ -52,7 +52,7 @@ export function CreateProjectCard() {
           <div className="flex-1 space-y-1.5">
             <label
               htmlFor="new-project-name"
-              className="block text-xs text-zinc-400"
+              className="block text-xs text-text-secondary"
             >
               Project name
             </label>
@@ -64,7 +64,7 @@ export function CreateProjectCard() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Billing webhooks"
-              className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-zinc-600 focus:border-emerald-500/50 focus:outline-none"
+              className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted/70 focus:border-emerald-500/50 focus:outline-none"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -87,7 +87,7 @@ export function CreateProjectCard() {
       )}
 
       {error && (
-        <div className="flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/[0.06] p-3 text-xs text-rose-300">
+        <div className="flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/[0.06] p-3 text-xs text-[var(--status-break)]">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
           <span>{error}</span>
         </div>
@@ -96,22 +96,22 @@ export function CreateProjectCard() {
       {created && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.05] p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-medium text-emerald-200">
-              <KeyRound className="h-4 w-4 text-emerald-400" strokeWidth={1.5} />
+            <div className="flex items-center gap-2 text-sm font-medium text-[var(--status-ok)]">
+              <KeyRound className="h-4 w-4 text-[var(--status-ok)]" strokeWidth={1.5} />
               <span>API key for {created.name}</span>
             </div>
             <Link
               href={`/dashboard/${created.slug}`}
-              className="text-xs text-emerald-300 hover:underline"
+              className="text-xs text-[var(--status-ok)] hover:underline"
             >
               Open project
             </Link>
           </div>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-text-secondary">
             Save this key now. Only its SHA-256 hash is stored, so it will not be shown again.
           </p>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-background px-3 py-2">
-            <code className="font-mono text-xs text-zinc-100 break-all">
+            <code className="font-mono text-xs text-foreground break-all">
               {created.oneTimeApiKey}
             </code>
             <CopyButton text={created.oneTimeApiKey} label="Copy key" />

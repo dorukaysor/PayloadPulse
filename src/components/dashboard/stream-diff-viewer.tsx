@@ -113,13 +113,13 @@ export function StreamDiffViewer({
   if (!activeEvent) {
     return (
       <div className="rounded-xl border border-border bg-surface p-8 text-center">
-        <CheckCircle2 className="mx-auto h-5 w-5 text-emerald-400" strokeWidth={1.5} />
+        <CheckCircle2 className="mx-auto h-5 w-5 text-[var(--status-ok)]" strokeWidth={1.5} />
         <p className="mt-3 text-sm font-medium text-foreground">
           No drift events recorded
         </p>
-        <p className="mt-1 text-xs text-zinc-400">
+        <p className="mt-1 text-xs text-text-secondary">
           Every incoming payload matches baseline hash{" "}
-          <code className="font-mono text-zinc-200">
+          <code className="font-mono text-foreground">
             {stream.baselineHash.slice(0, 12)}
           </code>
           .
@@ -136,22 +136,22 @@ export function StreamDiffViewer({
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             {activeEvent.severity === "breaking" ? (
-              <span className="inline-flex items-center gap-1.5 font-mono text-rose-300">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[var(--status-break)]">
                 <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
                 breaking drift
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 font-mono text-amber-300">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[var(--status-warn)]">
                 <Info className="h-3.5 w-3.5" strokeWidth={1.5} />
                 non-breaking
               </span>
             )}
-            <span className="text-zinc-600">·</span>
+            <span className="text-muted/70">·</span>
             <span className="font-mono text-muted tabular-nums">
               seen {activeEvent.occurrenceCount}×
             </span>
-            <span className="text-zinc-600">·</span>
-            <span className="font-mono text-zinc-300">{activeEvent.status}</span>
+            <span className="text-muted/70">·</span>
+            <span className="font-mono text-foreground/85">{activeEvent.status}</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -180,14 +180,14 @@ export function StreamDiffViewer({
         </div>
 
         {feedback && (
-          <p className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-emerald-300">
+          <p className="rounded-lg border border-border bg-surface px-3 py-2 text-xs text-[var(--status-ok)]">
             {feedback}
           </p>
         )}
 
         {/* Field-by-field diff with Mute Field toggle */}
         <div className="overflow-hidden rounded-xl border border-border bg-surface">
-          <div className="flex items-center justify-between border-b border-border bg-[#0e0e11] px-4 py-2.5 text-xs text-muted">
+          <div className="flex items-center justify-between border-b border-border bg-code-header px-4 py-2.5 text-xs text-muted">
             <span>Structural diff</span>
             <span className="font-mono tabular-nums">
               {activeEvent.diffJson.length} change(s)
@@ -213,24 +213,24 @@ export function StreamDiffViewer({
                         className={cn(
                           "font-mono text-[11px]",
                           item.severity === "breaking"
-                            ? "text-rose-300"
-                            : "text-amber-300"
+                            ? "text-[var(--status-break)]"
+                            : "text-[var(--status-warn)]"
                         )}
                       >
                         {item.kind.replaceAll("_", " ")}
                       </span>
                     </div>
-                    <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-zinc-400">
+                    <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] text-text-secondary">
                       {item.before && (
-                        <span className="text-rose-300/85 line-through">
+                        <span className="text-[var(--status-break)] line-through">
                           {item.before}
                         </span>
                       )}
                       {item.before && item.after && (
-                        <span className="text-zinc-600">→</span>
+                        <span className="text-muted/70">→</span>
                       )}
                       {item.after && (
-                        <span className="text-emerald-300">{item.after}</span>
+                        <span className="text-[var(--status-ok)]">{item.after}</span>
                       )}
                     </div>
                   </div>
@@ -262,7 +262,7 @@ export function StreamDiffViewer({
 
         {/* Copyable Patch & Redacted Sample */}
         <div className="overflow-hidden rounded-xl border border-border bg-background">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#0e0e11] px-3 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-code-header px-3 py-2">
             <div className="flex items-center gap-1">
               {(
                 [
@@ -280,7 +280,7 @@ export function StreamDiffViewer({
                     onClick={() => setPatchTab(tab.id)}
                     className={cn(
                       "relative h-7 rounded-md px-2.5 text-xs font-medium transition-colors cursor-pointer",
-                      active ? "text-foreground" : "text-zinc-500 hover:text-zinc-300"
+                      active ? "text-foreground" : "text-muted hover:text-foreground/85"
                     )}
                   >
                     {active && (
@@ -298,7 +298,7 @@ export function StreamDiffViewer({
             <CopyButton text={activeCode} />
           </div>
 
-          <pre className="code-scroll max-h-[380px] overflow-auto p-4 font-mono text-xs leading-6 text-zinc-200">
+          <pre className="code-scroll max-h-[380px] overflow-auto p-4 font-mono text-xs leading-6 text-foreground">
             {patchTab === "diff"
               ? activeCode.split("\n").map((line, index) => (
                   <div
@@ -306,12 +306,12 @@ export function StreamDiffViewer({
                     className={cn(
                       "-mx-2 rounded-sm px-2",
                       line.startsWith("+") && !line.startsWith("+++")
-                        ? "bg-emerald-500/[0.08] text-emerald-300"
+                        ? "bg-emerald-500/[0.08] text-[var(--status-ok)]"
                         : line.startsWith("-") && !line.startsWith("---")
-                          ? "bg-rose-500/[0.08] text-rose-300"
+                          ? "bg-rose-500/[0.08] text-[var(--status-break)]"
                           : line.startsWith("---") || line.startsWith("+++")
-                            ? "text-zinc-500"
-                            : "text-zinc-300"
+                            ? "text-muted"
+                            : "text-foreground/85"
                     )}
                   >
                     {line || " "}
@@ -325,7 +325,7 @@ export function StreamDiffViewer({
       {/* Drift Timeline Sidebar */}
       <aside className="space-y-4 lg:col-span-4">
         <div className="rounded-xl border border-border bg-surface overflow-hidden">
-          <div className="border-b border-border bg-[#0e0e11] px-4 py-2.5 text-xs text-muted">
+          <div className="border-b border-border bg-code-header px-4 py-2.5 text-xs text-muted">
             Drift timeline
           </div>
           <ul className="divide-y divide-border-subtle">
@@ -348,8 +348,8 @@ export function StreamDiffViewer({
                         className={cn(
                           "font-mono",
                           evt.severity === "breaking"
-                            ? "text-rose-300"
-                            : "text-amber-300"
+                            ? "text-[var(--status-break)]"
+                            : "text-[var(--status-warn)]"
                         )}
                       >
                         {evt.severity === "breaking" ? "breaking" : "non-breaking"}
@@ -358,7 +358,7 @@ export function StreamDiffViewer({
                         {evt.occurrenceCount}×
                       </span>
                     </div>
-                    <div className="flex w-full items-center justify-between text-[11px] font-mono text-zinc-400">
+                    <div className="flex w-full items-center justify-between text-[11px] font-mono text-text-secondary">
                       <span>{evt.detectedHash.slice(0, 10)}</span>
                       <span>{evt.status}</span>
                     </div>
@@ -376,14 +376,14 @@ export function StreamDiffViewer({
               {mutedPaths.map((p) => (
                 <li
                   key={p}
-                  className="flex items-center justify-between gap-2 font-mono text-[11px] text-zinc-400"
+                  className="flex items-center justify-between gap-2 font-mono text-[11px] text-text-secondary"
                 >
                   <span className="truncate">{p}</span>
                   <button
                     type="button"
                     disabled={isPending}
                     onClick={() => handleToggleMutePath(p)}
-                    className="text-zinc-500 hover:text-foreground cursor-pointer"
+                    className="text-muted hover:text-foreground cursor-pointer"
                   >
                     unmute
                   </button>

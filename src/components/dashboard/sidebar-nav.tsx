@@ -59,18 +59,18 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
               "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
               pathname === "/dashboard"
                 ? "bg-surface-elevated text-foreground font-medium border border-border"
-                : "text-zinc-400 hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
+                : "text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
             )}
           >
-            <LayoutGrid className="h-4 w-4 shrink-0 text-zinc-500" strokeWidth={1.5} />
+            <LayoutGrid className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} />
             <span>Overview</span>
           </Link>
 
           <Link
             href="/tools/zod-generator"
-            className="flex h-8 items-center gap-2.5 rounded-md border border-transparent px-2.5 text-[13px] text-zinc-400 hover:bg-surface-elevated/60 hover:text-foreground transition-colors"
+            className="flex h-8 items-center gap-2.5 rounded-md border border-transparent px-2.5 text-[13px] text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground transition-colors"
           >
-            <Wrench className="h-4 w-4 shrink-0 text-zinc-500" strokeWidth={1.5} />
+            <Wrench className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} />
             <span>Zod generator</span>
           </Link>
         </nav>
@@ -79,7 +79,7 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
           <div className="mb-2 px-2.5 text-xs text-muted">Projects</div>
           <div className="space-y-0.5">
             {projects.length === 0 ? (
-              <p className="px-2.5 text-xs text-zinc-500">No projects yet</p>
+              <p className="px-2.5 text-xs text-muted">No projects yet</p>
             ) : (
               projects.map((project) => {
                 const isSelected = pathname.startsWith(`/dashboard/${project.slug}`);
@@ -91,18 +91,18 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
                       "flex h-8 items-center justify-between gap-2 rounded-md px-2.5 text-[13px] transition-colors",
                       isSelected
                         ? "bg-surface-elevated text-foreground font-medium border border-border"
-                        : "text-zinc-400 hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
+                        : "text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
                     )}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <FolderGit2
-                        className="h-4 w-4 shrink-0 text-zinc-500"
+                        className="h-4 w-4 shrink-0 text-muted"
                         strokeWidth={1.5}
                       />
                       <span className="truncate">{project.name}</span>
                     </span>
                     {project.openBreakingCount > 0 && (
-                      <span className="font-mono text-[11px] text-rose-400 tabular-nums">
+                      <span className="font-mono text-[11px] text-[var(--status-break)] tabular-nums">
                         {project.openBreakingCount}
                       </span>
                     )}
@@ -126,10 +126,10 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
                   pathname === `/dashboard/${activeProject.slug}` ||
                     pathname.includes(`/dashboard/${activeProject.slug}/streams/`)
                     ? "bg-surface-elevated text-foreground font-medium border border-border"
-                    : "text-zinc-400 hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
+                    : "text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
                 )}
               >
-                <Activity className="h-4 w-4 shrink-0 text-zinc-500" strokeWidth={1.5} />
+                <Activity className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} />
                 <span>Streams</span>
               </Link>
               <Link
@@ -138,10 +138,10 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
                   "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
                   pathname === `/dashboard/${activeProject.slug}/alerts`
                     ? "bg-surface-elevated text-foreground font-medium border border-border"
-                    : "text-zinc-400 hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
+                    : "text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
                 )}
               >
-                <Bell className="h-4 w-4 shrink-0 text-zinc-500" strokeWidth={1.5} />
+                <Bell className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} />
                 <span>Alerts</span>
               </Link>
               <Link
@@ -150,10 +150,10 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
                   "flex h-8 items-center gap-2.5 rounded-md px-2.5 text-[13px] transition-colors",
                   pathname === `/dashboard/${activeProject.slug}/settings`
                     ? "bg-surface-elevated text-foreground font-medium border border-border"
-                    : "text-zinc-400 hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
+                    : "text-text-secondary hover:bg-surface-elevated/60 hover:text-foreground border border-transparent"
                 )}
               >
-                <Settings className="h-4 w-4 shrink-0 text-zinc-500" strokeWidth={1.5} />
+                <Settings className="h-4 w-4 shrink-0 text-muted" strokeWidth={1.5} />
                 <span>Settings</span>
               </Link>
             </nav>
@@ -163,7 +163,7 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
 
       <div className="border-t border-border pt-4">
         <div className="px-2.5">
-          <div className="truncate text-xs text-zinc-300">{userEmail}</div>
+          <div className="truncate text-xs text-foreground/85">{userEmail}</div>
           <div className="mt-0.5 font-mono text-[11px] text-muted">
             {isDemo ? "Local demo mode" : "Supabase session"}
           </div>
@@ -171,9 +171,9 @@ export function SidebarNav({ projects, userEmail, isDemo }: SidebarNavProps) {
         <button
           type="button"
           onClick={handleSignOut}
-          className="mt-3 flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-xs text-zinc-400 hover:bg-surface-elevated hover:text-foreground transition-colors cursor-pointer"
+          className="mt-3 flex h-8 w-full items-center gap-2.5 rounded-md px-2.5 text-xs text-text-secondary hover:bg-surface-elevated hover:text-foreground transition-colors cursor-pointer"
         >
-          <LogOut className="h-3.5 w-3.5 text-zinc-500" strokeWidth={1.5} />
+          <LogOut className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
           <span>{isDemo ? "Exit demo" : "Sign out"}</span>
         </button>
       </div>

@@ -83,21 +83,21 @@ export function AuthForm({ mode }: AuthFormProps) {
       <h1 className="mt-6 text-xl font-medium tracking-tight text-foreground">
         {mode === "login" ? "Sign in" : "Create your workspace"}
       </h1>
-      <p className="mt-1 text-xs leading-5 text-zinc-400">
+      <p className="mt-1 text-xs leading-5 text-text-secondary">
         {mode === "login"
           ? "Monitor live webhook and AI agent contracts."
           : "Start with 1 project, 50,000 events/month, and automatic PII redaction."}
       </p>
 
       {!supabaseReady && (
-        <div className="mt-4 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] p-3 text-xs leading-5 text-amber-200">
+        <div className="mt-4 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] p-3 text-xs leading-5 text-[var(--status-warn)]">
           Supabase env vars are not set. Running in local demo mode — continue directly to the dashboard.
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
         <div className="space-y-1.5">
-          <label htmlFor="email" className="block text-xs text-zinc-400">
+          <label htmlFor="email" className="block text-xs text-text-secondary">
             Email
           </label>
           <input
@@ -107,12 +107,12 @@ export function AuthForm({ mode }: AuthFormProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@company.com"
-            className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-zinc-600 focus:border-emerald-500/50 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted/70 focus:border-emerald-500/50 focus:outline-none"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="password" className="block text-xs text-zinc-400">
+          <label htmlFor="password" className="block text-xs text-text-secondary">
             Password
           </label>
           <input
@@ -123,19 +123,19 @@ export function AuthForm({ mode }: AuthFormProps) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-zinc-600 focus:border-emerald-500/50 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted/70 focus:border-emerald-500/50 focus:outline-none"
           />
         </div>
 
         {error && (
-          <div className="flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/[0.06] p-2.5 text-xs text-rose-300">
+          <div className="flex items-start gap-2 rounded-lg border border-rose-500/25 bg-rose-500/[0.06] p-2.5 text-xs text-[var(--status-break)]">
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             <span>{error}</span>
           </div>
         )}
 
         {message && (
-          <div className="flex items-start gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] p-2.5 text-xs text-emerald-300">
+          <div className="flex items-start gap-2 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] p-2.5 text-xs text-[var(--status-ok)]">
             <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={1.5} />
             <span>{message}</span>
           </div>
@@ -157,7 +157,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-xs text-zinc-400">
+      <p className="mt-5 text-center text-xs text-text-secondary">
         {mode === "login" ? (
           <>
             No account yet?{" "}

@@ -12,7 +12,7 @@ export default function NotFound() {
         <h1 className="mt-2 text-3xl font-medium tracking-[-0.025em] text-foreground">
           Page not found
         </h1>
-        <p className="mt-2 max-w-md text-sm text-zinc-400">
+        <p className="mt-2 max-w-md text-sm text-text-secondary">
           The route you requested does not exist or may have moved.
         </p>
         <div className="mt-6 flex items-center gap-3">

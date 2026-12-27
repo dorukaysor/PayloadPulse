@@ -35,7 +35,7 @@ export default async function DashboardOverviewPage() {
           <h1 className="text-2xl font-medium tracking-[-0.02em] text-foreground">
             {overview.organization.name}
           </h1>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-text-secondary">
             {plan.name} plan · {isMemoryMode ? "Local in-memory demo store" : "Supabase Postgres"}
           </p>
         </div>
@@ -56,7 +56,7 @@ export default async function DashboardOverviewPage() {
           </div>
           <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-background">
             <div
-              className="h-full rounded-full bg-emerald-500/80"
+              className="h-full rounded-full bg-accent"
               style={{ width: `${quotaPct}%` }}
             />
           </div>
@@ -67,7 +67,7 @@ export default async function DashboardOverviewPage() {
           <div className="mt-2 text-2xl font-medium text-foreground tabular-nums">
             {formatNumber(overview.totalStreams)}
           </div>
-          <div className="mt-2 text-xs text-zinc-500 tabular-nums">
+          <div className="mt-2 text-xs text-muted tabular-nums">
             Across {overview.projects.length} project(s)
           </div>
         </div>
@@ -77,13 +77,13 @@ export default async function DashboardOverviewPage() {
           <div className="mt-2 text-2xl font-medium text-foreground tabular-nums">
             <span
               className={
-                overview.openBreakingCount > 0 ? "text-rose-400" : "text-emerald-400"
+                overview.openBreakingCount > 0 ? "text-[var(--status-break)]" : "text-[var(--status-ok)]"
               }
             >
               {formatNumber(overview.openBreakingCount)}
             </span>
           </div>
-          <div className="mt-2 text-xs text-zinc-500 tabular-nums">
+          <div className="mt-2 text-xs text-muted tabular-nums">
             {overview.openNonBreakingCount} non-breaking open
           </div>
         </div>
@@ -92,11 +92,11 @@ export default async function DashboardOverviewPage() {
       {/* Projects & Recent Drifts */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="overflow-hidden rounded-xl border border-border bg-surface lg:col-span-7">
-          <div className="border-b border-border bg-[#0e0e11] px-4 py-2.5 text-xs text-muted">
+          <div className="border-b border-border bg-code-header px-4 py-2.5 text-xs text-muted">
             Projects
           </div>
           {overview.projects.length === 0 ? (
-            <div className="p-8 text-center text-xs text-zinc-500">
+            <div className="p-8 text-center text-xs text-muted">
               Create your first project to generate an ingest API key.
             </div>
           ) : (
@@ -117,16 +117,16 @@ export default async function DashboardOverviewPage() {
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       {project.openBreakingCount > 0 ? (
-                        <span className="font-mono text-xs text-rose-300 tabular-nums">
+                        <span className="font-mono text-xs text-[var(--status-break)] tabular-nums">
                           {project.openBreakingCount} breaking
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 font-mono text-xs text-emerald-400">
+                        <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--status-ok)]">
                           <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                           healthy
                         </span>
                       )}
-                      <ArrowRight className="h-3.5 w-3.5 text-zinc-500" strokeWidth={1.5} />
+                      <ArrowRight className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
                     </div>
                   </Link>
                 </li>
@@ -136,11 +136,11 @@ export default async function DashboardOverviewPage() {
         </div>
 
         <div className="overflow-hidden rounded-xl border border-border bg-surface lg:col-span-5">
-          <div className="border-b border-border bg-[#0e0e11] px-4 py-2.5 text-xs text-muted">
+          <div className="border-b border-border bg-code-header px-4 py-2.5 text-xs text-muted">
             Open drift events
           </div>
           {overview.recentDrifts.length === 0 ? (
-            <div className="p-8 text-center text-xs text-zinc-500">
+            <div className="p-8 text-center text-xs text-muted">
               All streams match their baseline contracts.
             </div>
           ) : (
@@ -162,9 +162,9 @@ export default async function DashboardOverviewPage() {
                       </div>
                     </div>
                     {event.severity === "breaking" ? (
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-400" strokeWidth={1.5} />
+                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--status-break)]" strokeWidth={1.5} />
                     ) : (
-                      <Info className="h-3.5 w-3.5 shrink-0 text-amber-400" strokeWidth={1.5} />
+                      <Info className="h-3.5 w-3.5 shrink-0 text-[var(--status-warn)]" strokeWidth={1.5} />
                     )}
                   </Link>
                 </li>
@@ -176,14 +176,14 @@ export default async function DashboardOverviewPage() {
 
       {/* Quickstart Ingest Snippet */}
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
-        <div className="flex items-center justify-between border-b border-border bg-[#0e0e11] px-4 py-2 text-xs">
-          <span className="inline-flex items-center gap-2 font-mono text-zinc-400">
-            <Terminal className="h-3.5 w-3.5 text-zinc-500" strokeWidth={1.5} />
+        <div className="flex items-center justify-between border-b border-border bg-code-header px-4 py-2 text-xs">
+          <span className="inline-flex items-center gap-2 font-mono text-text-secondary">
+            <Terminal className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
             Send a sample payload to /api/ingest
           </span>
           <CopyButton text={quickstartCurl} />
         </div>
-        <pre className="code-scroll overflow-x-auto bg-background p-4 font-mono text-xs leading-6 text-zinc-300">
+        <pre className="code-scroll overflow-x-auto bg-background p-4 font-mono text-xs leading-6 text-foreground/85">
           <code>{quickstartCurl}</code>
         </pre>
       </div>

@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { AlertCircle, Download, Lock, ShieldCheck, Upload } from "lucide-react";
 import { ArrowRightIcon } from "@animateicons/react/lucide";
+import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
 import {
   generateTypeScriptInterface,
   generateZodSchema,
@@ -151,42 +151,22 @@ export function ZodGeneratorClient() {
   return (
     <div className="space-y-4">
       {/* Toolbar */}
-      <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-3 sm:flex-row sm:items-center sm:justify-between">
+      <GlassCard className="flex flex-col gap-3 rounded-2xl border border-border p-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-0.5 rounded-lg border border-border bg-background p-1">
-            {(
-              [
-                { id: "json", label: "Raw JSON" },
-                { id: "curl", label: "cURL" },
-                { id: "har", label: "HAR archive" },
-              ] as const
-            ).map((tab) => {
-              const active = inputFormat === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleFormatChange(tab.id)}
-                  className={cn(
-                    "relative h-7 rounded-md px-3 text-xs font-medium transition-colors duration-150 cursor-pointer",
-                    active ? "text-foreground" : "text-zinc-500 hover:text-zinc-300"
-                  )}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="zod-input-tab"
-                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      className="absolute inset-0 rounded-md border border-border-strong bg-surface-elevated"
-                    />
-                  )}
-                  <span className="relative z-10">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <GlassTabs
+            aria-label="Input format"
+            size="sm"
+            value={inputFormat}
+            onValueChange={handleFormatChange}
+            options={[
+              { value: "json", label: "Raw JSON" },
+              { value: "curl", label: "cURL" },
+              { value: "har", label: "HAR archive" },
+            ]}
+          />
 
-          <label className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs text-zinc-300 hover:border-border-strong hover:text-foreground cursor-pointer transition-colors duration-150">
-            <Upload className="h-3.5 w-3.5 text-zinc-500" strokeWidth={1.5} />
+          <label className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs text-text-secondary hover:border-border-strong hover:text-foreground cursor-pointer transition-colors duration-150">
+            <Upload className="h-3.5 w-3.5 text-muted" strokeWidth={1.5} />
             <span>Upload .har / .json</span>
             <input
               type="file"
@@ -198,14 +178,14 @@ export function ZodGeneratorClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-xs text-zinc-400">
+          <label className="flex items-center gap-2 text-xs text-text-secondary">
             <span>Name</span>
             <input
               type="text"
               value={schemaName}
               onChange={(e) => setSchemaName(e.target.value)}
               placeholder="WebhookPayload"
-              className="h-8 w-40 rounded-lg border border-border bg-background px-2.5 font-mono text-xs text-foreground placeholder:text-zinc-600 focus:border-emerald-500/50 focus:outline-none"
+              className="h-8 w-40 rounded-lg border border-border bg-surface px-2.5 font-mono text-xs text-foreground placeholder:text-muted focus:border-accent focus:outline-none"
             />
           </label>
 
@@ -215,22 +195,21 @@ export function ZodGeneratorClient() {
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer",
               applyRedaction
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                : "border-border bg-background text-zinc-400 hover:text-foreground"
+                ? "border-[var(--status-ok-border)] bg-[var(--status-ok-soft)] text-[var(--status-ok)]"
+                : "border-border bg-surface text-text-secondary hover:text-foreground"
             )}
           >
             <ShieldCheck className="h-3.5 w-3.5" strokeWidth={1.5} />
             <span>Redaction {applyRedaction ? "on" : "off"}</span>
           </button>
         </div>
-      </div>
+      </GlassCard>
 
       {/* Workbench */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {/* Input */}
-        <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
-          <div className="flex items-center justify-between border-b border-border bg-[#0e0e11] px-4 py-2.5 text-xs">
-            <span className="font-medium text-zinc-300">
+        <GlassCard className="flex flex-col overflow-hidden rounded-2xl border border-border">
+          <div className="flex items-center justify-between border-b border-border bg-code-header px-4 py-2.5 text-xs">
+            <span className="font-medium text-text-secondary">
               {inputFormat === "json"
                 ? "JSON payload"
                 : inputFormat === "curl"
@@ -245,12 +224,12 @@ export function ZodGeneratorClient() {
 
           {result.ok && result.parsed.harCandidates && result.parsed.harCandidates.length > 0 && (
             <div className="border-b border-border bg-surface px-3 py-2">
-              <label className="flex items-center gap-2 text-xs text-zinc-400">
+              <label className="flex items-center gap-2 text-xs text-text-secondary">
                 <span className="shrink-0">Entry</span>
                 <select
                   value={result.activeHarId ?? ""}
                   onChange={(e) => setSelectedHarId(e.target.value)}
-                  className="h-7 flex-1 rounded-md border border-border bg-background px-2 font-mono text-xs text-foreground focus:border-emerald-500/50 focus:outline-none"
+                  className="h-7 flex-1 rounded-md border border-border bg-code-bg px-2 font-mono text-xs text-foreground focus:border-accent focus:outline-none"
                 >
                   {result.parsed.harCandidates.map((candidate) => (
                     <option key={candidate.id} value={candidate.id}>
@@ -267,50 +246,29 @@ export function ZodGeneratorClient() {
             onChange={(e) => setRawInput(e.target.value)}
             spellCheck={false}
             rows={18}
-            className="code-scroll w-full flex-1 resize-none bg-background p-4 font-mono text-xs leading-6 text-zinc-200 placeholder:text-zinc-600 focus:outline-none"
+            className="code-scroll w-full flex-1 resize-none bg-code-bg p-4 font-mono text-xs leading-6 text-code-fg placeholder:text-muted focus:outline-none"
             placeholder="Paste JSON, cURL, or HAR content"
           />
-        </div>
+        </GlassCard>
 
-        {/* Output */}
-        <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-[#0e0e11] px-3 py-2">
-            <div className="flex items-center gap-1">
-              {(
-                [
-                  { id: "zod", label: "Zod schema" },
-                  { id: "ts", label: "TypeScript" },
-                  { id: "ast", label: "Canonical AST" },
-                ] as const
-              ).map((tab) => {
-                const active = outputFormat === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setOutputFormat(tab.id)}
-                    className={cn(
-                      "relative h-7 rounded-md px-2.5 text-xs font-medium transition-colors duration-150 cursor-pointer",
-                      active ? "text-foreground" : "text-zinc-500 hover:text-zinc-300"
-                    )}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="zod-output-tab"
-                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                        className="absolute inset-0 rounded-md border border-border-strong bg-surface-elevated"
-                      />
-                    )}
-                    <span className="relative z-10">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+        <GlassCard className="flex flex-col overflow-hidden rounded-2xl border border-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-code-header px-3 py-2">
+            <GlassTabs
+              aria-label="Output format"
+              size="sm"
+              value={outputFormat}
+              onValueChange={setOutputFormat}
+              options={[
+                { value: "zod", label: "Zod schema" },
+                { value: "ts", label: "TypeScript" },
+                { value: "ast", label: "Canonical AST" },
+              ]}
+            />
 
             {result.ok && (
               <div className="flex items-center gap-2">
                 {applyRedaction && result.redacted.stats.redactedCount > 0 && (
-                  <span className="hidden font-mono text-[11px] text-emerald-400 tabular-nums sm:inline">
+                  <span className="hidden font-mono text-[11px] text-[var(--status-ok)] tabular-nums sm:inline">
                     {result.redacted.stats.redactedCount} redacted
                   </span>
                 )}
@@ -324,38 +282,38 @@ export function ZodGeneratorClient() {
           </div>
 
           {result.ok ? (
-            <pre className="code-scroll min-h-[380px] flex-1 overflow-auto bg-background p-4 font-mono text-xs leading-6 text-zinc-200">
+            <pre className="code-scroll min-h-[380px] flex-1 overflow-auto bg-code-bg p-4 font-mono text-xs leading-6 text-code-fg">
               <code>{activeOutput}</code>
             </pre>
           ) : (
-            <div className="flex min-h-[380px] flex-1 items-start gap-2.5 bg-background p-6 text-sm text-rose-300">
+            <div className="flex min-h-[380px] flex-1 items-start gap-2.5 bg-code-bg p-6 text-sm text-[var(--status-break)]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={1.5} />
               <span>{result.error}</span>
             </div>
           )}
-        </div>
+        </GlassCard>
       </div>
 
       {/* Funnel bar */}
-      <div className="flex flex-col items-start justify-between gap-4 rounded-xl border border-border bg-surface px-5 py-4 sm:flex-row sm:items-center">
+      <GlassCard className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border px-5 py-4 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm font-medium text-foreground">
             Monitor this contract for breaking drift in production
           </p>
-          <p className="mt-0.5 text-xs text-zinc-400">
+          <p className="mt-0.5 text-xs text-text-secondary">
             PayloadPulse fingerprints live payloads continuously and sends deduplicated Slack or Discord alerts with updated Zod patches.
           </p>
         </div>
-        <Button
+        <GlassButton
           size="sm"
-          variant="default"
-          render={<Link href="/docs#ingest" />}
-          className="shrink-0"
+          material="tinted"
+          asChild
+          icon={<ArrowRightIcon size={14} />}
+          className="shrink-0 rounded-full bg-accent text-accent-foreground font-medium hover:bg-accent-hover"
         >
-          <span>Read ingest docs</span>
-          <ArrowRightIcon size={14} />
-        </Button>
-      </div>
+          <Link href="/docs#ingest">Read ingest docs</Link>
+        </GlassButton>
+      </GlassCard>
     </div>
   );
 }

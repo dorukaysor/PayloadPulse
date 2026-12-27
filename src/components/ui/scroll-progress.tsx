@@ -8,7 +8,7 @@ import {
 export default function ScrollProgressBar() {
   return (
     <ScrollProgressProvider global>
-      <ScrollProgress className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-emerald-500/70" />
+      <ScrollProgress className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-accent/80" />
     </ScrollProgressProvider>
   );
 }

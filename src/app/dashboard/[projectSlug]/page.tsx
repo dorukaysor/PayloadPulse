@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Bell, Settings } from "lucide-react";
 import { StreamsTable } from "@/components/dashboard/streams-table";
@@ -5,7 +6,25 @@ import { Button } from "@/components/ui/button";
 import { requireProjectAccess } from "@/lib/auth/dal";
 import { getRepository } from "@/lib/db/repository";
 
-export default async function ProjectStreamsPage({
+function ProjectStreamsSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-2">
+          <div className="h-3 w-24 rounded bg-surface-elevated/60" />
+          <div className="h-7 w-48 rounded bg-surface-elevated/60" />
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="h-8 w-20 rounded-md bg-surface-elevated/60" />
+          <div className="h-8 w-24 rounded-md bg-surface-elevated/60" />
+        </div>
+      </div>
+      <div className="h-64 rounded-xl border border-border bg-surface/60" />
+    </div>
+  );
+}
+
+async function ProjectStreamsContent({
   params,
 }: {
   params: Promise<{ projectSlug: string }>;
@@ -51,5 +70,17 @@ export default async function ProjectStreamsPage({
         appUrl={appUrl}
       />
     </div>
+  );
+}
+
+export default function ProjectStreamsPage({
+  params,
+}: {
+  params: Promise<{ projectSlug: string }>;
+}) {
+  return (
+    <Suspense fallback={<ProjectStreamsSkeleton />}>
+      <ProjectStreamsContent params={params} />
+    </Suspense>
   );
 }

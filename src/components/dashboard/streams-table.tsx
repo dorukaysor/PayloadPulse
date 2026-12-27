@@ -51,7 +51,7 @@ export function StreamsTable({ projectSlug, streams, appUrl }: StreamsTableProps
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-xs">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-500"
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
             strokeWidth={1.5}
           />
           <input
@@ -59,7 +59,7 @@ export function StreamsTable({ projectSlug, streams, appUrl }: StreamsTableProps
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter streams"
-            className="h-9 w-full rounded-lg border border-border bg-surface pl-8 pr-3 text-xs text-foreground placeholder:text-zinc-500 focus:border-emerald-500/50 focus:outline-none"
+            className="h-9 w-full rounded-lg border border-border bg-surface pl-8 pr-3 text-xs text-foreground placeholder:text-muted focus:border-emerald-500/50 focus:outline-none"
           />
         </div>
 
@@ -80,7 +80,7 @@ export function StreamsTable({ projectSlug, streams, appUrl }: StreamsTableProps
                 "h-7 rounded-md px-2.5 text-xs font-medium transition-colors cursor-pointer",
                 filter === item.id
                   ? "bg-surface-elevated text-foreground border border-border-strong"
-                  : "text-zinc-400 hover:text-foreground border border-transparent"
+                  : "text-text-secondary hover:text-foreground border border-transparent"
               )}
             >
               {item.label}
@@ -92,7 +92,7 @@ export function StreamsTable({ projectSlug, streams, appUrl }: StreamsTableProps
       {/* Table */}
       <div className="overflow-x-auto rounded-xl border border-border bg-surface">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-border bg-[#0e0e11] text-xs text-muted">
+          <thead className="border-b border-border bg-code-header text-xs text-muted">
             <tr>
               <th className="px-4 py-3 font-medium">Stream</th>
               <th className="px-4 py-3 font-medium">Status</th>
@@ -105,9 +105,9 @@ export function StreamsTable({ projectSlug, streams, appUrl }: StreamsTableProps
           <tbody className="divide-y divide-border-subtle">
             {filtered.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-xs text-zinc-500">
+                <td colSpan={6} className="px-4 py-10 text-center text-xs text-muted">
                   No streams match your filter. Send a payload to{" "}
-                  <code className="font-mono text-zinc-300">POST /api/ingest</code> to auto-create one.
+                  <code className="font-mono text-foreground/85">POST /api/ingest</code> to auto-create one.
                 </td>
               </tr>
             ) : (
@@ -121,24 +121,24 @@ export function StreamsTable({ projectSlug, streams, appUrl }: StreamsTableProps
                     <td className="px-4 py-3">
                       <Link
                         href={`/dashboard/${projectSlug}/streams/${stream.id}`}
-                        className="font-mono text-xs font-medium text-foreground hover:text-emerald-300 transition-colors"
+                        className="font-mono text-xs font-medium text-foreground hover:text-[var(--status-ok)] transition-colors"
                       >
                         {stream.name}
                       </Link>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {stream.openBreakingCount > 0 ? (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-rose-300 tabular-nums">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--status-break)] tabular-nums">
                           <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.5} />
                           {stream.openBreakingCount} breaking
                         </span>
                       ) : stream.openNonBreakingCount > 0 ? (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-amber-300 tabular-nums">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--status-warn)] tabular-nums">
                           <Info className="h-3.5 w-3.5" strokeWidth={1.5} />
                           {stream.openNonBreakingCount} optional
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-emerald-400">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--status-ok)]">
                           <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                           healthy
                         </span>
@@ -147,7 +147,7 @@ export function StreamsTable({ projectSlug, streams, appUrl }: StreamsTableProps
                     <td className="px-4 py-3 font-mono text-xs text-muted tabular-nums">
                       {stream.baselineHash.slice(0, 12)}
                     </td>
-                    <td className="px-4 py-3 text-right font-mono text-xs text-zinc-300 tabular-nums">
+                    <td className="px-4 py-3 text-right font-mono text-xs text-foreground/85 tabular-nums">
                       {formatNumber(stream.eventCount)}
                     </td>
                     <td className="px-4 py-3 text-right font-mono text-xs text-muted whitespace-nowrap">

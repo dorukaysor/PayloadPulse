@@ -15,7 +15,7 @@ export default function GlobalError({
       <h1 className="mt-2 text-2xl font-medium tracking-tight text-foreground">
         Something went wrong
       </h1>
-      <p className="mt-2 max-w-sm text-sm text-zinc-400">
+      <p className="mt-2 max-w-sm text-sm text-text-secondary">
         Try reloading this view or return to the PayloadPulse home page.
       </p>
       <div className="mt-6 flex items-center gap-3">

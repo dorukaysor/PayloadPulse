@@ -31,8 +31,8 @@ export function CopyButton({ text, label = "Copy", className }: CopyButtonProps)
       size="xs"
       onClick={handleCopy}
       className={cn(
-        "h-7 gap-1.5 rounded-md border-border bg-surface text-zinc-300 hover:text-foreground",
-        copied && "border-emerald-500/35 text-emerald-300",
+        "h-7 gap-1.5 rounded-md border-border bg-surface text-text-secondary hover:text-foreground",
+        copied && "border-[var(--status-ok-border)] text-[var(--status-ok)]",
         className
       )}
     >
